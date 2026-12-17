@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101323"><title>Admin Panel — Over Tunisia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css"></head>
+<body class="admin-page">
+<header class="topbar"><a class="brand" href="/"><span class="brand-mark">OT</span> OVER TUNISIA</a><a class="admin-open" href="/">View website ↗</a></header>
+<main class="admin-container">
+  <section class="admin-card" id="loginPanel">
+    <div class="admin-symbol">⌘</div><div class="eyebrow">PRIVATE AREA</div>
+    <h1>Admin <span>Panel</span></h1><p class="muted">Sign in to publish and manage the links shown on your website.</p>
+    <form id="loginForm">
+      <label>Admin password<input id="password" type="password" autocomplete="current-password" required placeholder="Enter your admin password"></label>
+      <button class="primary full" type="submit">Sign in to dashboard</button>
+    </form><p id="loginMessage" class="message"></p>
+  </section>
+  <section class="dashboard hidden" id="managePanel">
+    <div class="dashboard-title"><div><div class="eyebrow">CONTROL CENTER</div><h1>Manage <span>Links</span></h1><p class="muted">Add a link here and it appears on the public homepage.</p></div><button id="logout" class="quiet">Log out</button></div>
+    <div class="admin-card">
+      <h2>＋ Add a new link</h2>
+      <form id="addForm">
+        <label>Link title<input id="title" maxlength="90" required placeholder="e.g. My Android App"></label>
+        <label>Destination URL<input id="url" type="url" required placeholder="https://example.com/download"></label>
+        <label>Description (optional)<input id="description" maxlength="240" placeholder="What will visitors find?"></label>
+        <label>Category<select id="category"><option>Apps</option><option>Files</option><option>Images</option><option>Other</option></select></label>
+        <button class="primary full" type="submit">Publish link</button>
+      </form><p id="adminMessage" class="message"></p>
+    </div>
+    <div class="admin-card"><div class="list-heading"><h2>Published links</h2><span id="adminCount" class="muted">0 links</span></div><div class="admin-list" id="adminList"></div></div>
+  </section>
+</main>
+<script src="/admin.js"></script>
+</body></html>

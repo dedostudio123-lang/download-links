@@ -1,29 +1,23 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101323">
-  <title>Seronel Downloads</title>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101323"><title>Over Tunisia — Links & Downloads</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body class="home-page">
   <header class="topbar">
-    <a class="brand" href="/"><span class="brand-mark">S</span> SERONEL <span class="brand-light">DOWNLOADS</span></a>
-    <button class="admin-open" id="adminOpen">Admin</button>
+    <a class="brand" href="/"><span class="brand-mark">OT</span> OVER TUNISIA</a>
+    <a class="admin-open" href="/admin">Admin Panel ↗</a>
   </header>
-
   <main class="container">
     <section class="hero">
       <div class="eyebrow"><span class="pulse"></span> YOUR LINK LIBRARY</div>
-      <h1>Find it. <span>Open it.</span></h1>
-      <p>Useful apps, files, images and resources — collected in one place.</p>
-      <label class="search-wrap">
-        <span>⌕</span>
-        <input id="search" type="search" placeholder="Search apps, files and links..." autocomplete="off">
-      </label>
+      <h1>Everything you need.<br><span>One simple link.</span></h1>
+      <p>Discover apps, files, images and useful resources in one place.</p>
+      <label class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="Search apps, files and links..." autocomplete="off"></label>
       <div class="filters" id="filters">
         <button class="filter active" data-category="All">All links</button>
         <button class="filter" data-category="Apps">Apps</button>
@@ -32,43 +26,9 @@
         <button class="filter" data-category="Other">Other</button>
       </div>
     </section>
-
-    <section class="results-head">
-      <h2>Explore links</h2><span id="count">Loading...</span>
-    </section>
-    <section class="grid" id="links">
-      <div class="empty">Loading links...</div>
-    </section>
-    <footer>© <span id="year"></span> Seronel Downloads · Links open on their original hosting websites.</footer>
+    <section class="results-head"><h2>Explore links</h2><span id="count">Loading...</span></section>
+    <section class="grid" id="links"><div class="empty">Loading links...</div></section>
+    <footer>© <span id="year"></span> Over Tunisia · External links open on their original websites.</footer>
   </main>
-
-  <div class="modal hidden" id="adminModal">
-    <div class="modal-card">
-      <button class="close" id="closeModal" aria-label="Close">×</button>
-      <div id="loginPanel">
-        <div class="modal-icon">⌘</div>
-        <h2>Admin panel</h2>
-        <p class="muted">Sign in to manage your download links.</p>
-        <form id="loginForm">
-          <label>Admin password<input id="password" type="password" required placeholder="Enter your password"></label>
-          <button class="primary full" type="submit">Sign in</button>
-        </form>
-      </div>
-      <div id="managePanel" class="hidden">
-        <div class="admin-heading"><div><h2>Manage links</h2><p class="muted">Add a new link to your public page.</p></div><button id="logout" class="quiet">Log out</button></div>
-        <form id="addForm">
-          <label>Title<input id="title" maxlength="90" required placeholder="e.g. Photo Editor"></label>
-          <label>Download / destination URL<input id="url" type="url" required placeholder="https://example.com/file"></label>
-          <label>Description <span class="muted">(optional)</span><input id="description" maxlength="240" placeholder="Short description"></label>
-          <label>Category<select id="category"><option>Apps</option><option>Files</option><option>Images</option><option>Other</option></select></label>
-          <button class="primary full" type="submit">＋ Add link</button>
-        </form>
-        <p id="adminMessage" class="message"></p>
-        <div class="admin-list" id="adminList"></div>
-      </div>
-    </div>
-  </div>
-  <div class="toast" id="toast"></div>
   <script src="/app.js"></script>
-</body>
-</html>
+</body></html>
