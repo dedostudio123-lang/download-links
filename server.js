@@ -6,6 +6,7 @@ const pgSession = require("connect-pg-simple")(session);
 const { Pool } = require("pg");
 const helmet = require("helmet");
 const path = require("path");
+const multer = require("multer");
 
 const required = ["DATABASE_URL", "SESSION_SECRET", "ADMIN_PASSWORD"];
 for (const key of required) {
@@ -16,11 +17,20 @@ for (const key of required) {
 }
 
 const app = express();
-// Render terminates HTTPS at its proxy; trust it so secure session cookies work.
 app.set("trust proxy", 1);
+
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_URL.includes("localhost") ? false : { rejectUnauthorized: false }
+});
+
+const imageUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 3 * 1024 * 1024, files: 1 },
+  fileFilter: (_req, file, cb) => {
+    if (["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) return cb(null, true);
+    cb(new Error("Choose a JPG, PNG or WebP image."));
+  }
 });
 
 app.use(helmet({ contentSecurityPolicy: false }));
@@ -38,7 +48,6 @@ app.use(session({
     maxAge: 1000 * 60 * 60 * 8
   }
 }));
-
 app.use(express.static(path.join(__dirname, "public")));
 
 async function initDb() {
@@ -49,9 +58,14 @@ async function initDb() {
       url TEXT NOT NULL,
       description TEXT DEFAULT '',
       category TEXT DEFAULT 'Other',
+      image_data BYTEA,
+      image_mime TEXT,
       created_at TIMESTAMPTZ DEFAULT NOW()
     )
   `);
+  await pool.query("ALTER TABLE links ADD COLUMN IF NOT EXISTS image_data BYTEA");
+  await pool.query("ALTER TABLE links ADD COLUMN IF NOT EXISTS image_mime TEXT");
+  await pool.query("CREATE INDEX IF NOT EXISTS links_created_at_idx ON links (created_at DESC)");
 }
 
 function requireAdmin(req, res, next) {
@@ -72,15 +86,54 @@ app.get("/admin", (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "admin.html"));
 });
 
-app.get("/api/links", async (_req, res) => {
+app.get("/api/links", async (req, res) => {
   try {
-    const result = await pool.query(
-      "SELECT id, title, url, description, category, created_at FROM links ORDER BY created_at DESC"
-    );
+    const q = String(req.query.q || "").trim().slice(0, 100);
+    const category = String(req.query.category || "All").trim().slice(0, 40);
+    const params = [];
+    const where = [];
+    if (q) {
+      params.push(`%${q}%`);
+      where.push(`(title ILIKE $${params.length} OR description ILIKE $${params.length} OR category ILIKE $${params.length})`);
+    }
+    if (category && category !== "All") {
+      params.push(category);
+      where.push(`category = $${params.length}`);
+    }
+    const sql = `
+      SELECT id, title, url, description, category,
+             (image_data IS NOT NULL) AS has_image, created_at
+      FROM links
+      ${where.length ? "WHERE " + where.join(" AND ") : ""}
+      ORDER BY
+        CASE WHEN $${params.length + 1}::text <> '' AND lower(title) = lower($${params.length + 1}) THEN 0
+             WHEN $${params.length + 1}::text <> '' AND lower(title) LIKE lower($${params.length + 1}) || '%' THEN 1
+             ELSE 2 END,
+        created_at DESC
+      LIMIT 250
+    `;
+    params.push(q);
+    const result = await pool.query(sql, params);
     res.json(result.rows);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Could not load links. Check the database connection in Render." });
+    res.status(500).json({ error: "Could not load search results. Check the database connection." });
+  }
+});
+
+app.get("/api/links/:id/image", async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT image_data, image_mime FROM links WHERE id = $1 AND image_data IS NOT NULL",
+      [req.params.id]
+    );
+    if (!result.rowCount) return res.sendStatus(404);
+    res.set("Content-Type", result.rows[0].image_mime || "image/webp");
+    res.set("Cache-Control", "public, max-age=86400");
+    res.send(result.rows[0].image_data);
+  } catch (err) {
+    console.error(err);
+    res.sendStatus(500);
   }
 });
 
@@ -107,7 +160,7 @@ app.get("/api/admin/session", (req, res) => {
   res.json({ authenticated: !!(req.session && req.session.isAdmin) });
 });
 
-app.post("/api/links", requireAdmin, async (req, res) => {
+app.post("/api/links", requireAdmin, imageUpload.single("image"), async (req, res) => {
   const title = String(req.body.title || "").trim().slice(0, 90);
   const url = String(req.body.url || "").trim();
   const description = String(req.body.description || "").trim().slice(0, 240);
@@ -116,14 +169,18 @@ app.post("/api/links", requireAdmin, async (req, res) => {
     return res.status(400).json({ error: "Enter a title and a valid http(s) link." });
   }
   try {
+    const imageData = req.file ? req.file.buffer : null;
+    const imageMime = req.file ? req.file.mimetype : null;
     const result = await pool.query(
-      "INSERT INTO links (title, url, description, category) VALUES ($1, $2, $3, $4) RETURNING *",
-      [title, url, description, category]
+      `INSERT INTO links (title, url, description, category, image_data, image_mime)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING id, title, url, description, category, (image_data IS NOT NULL) AS has_image, created_at`,
+      [title, url, description, category, imageData, imageMime]
     );
     res.status(201).json(result.rows[0]);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Could not save this link." });
+    res.status(500).json({ error: "Could not save this link. Check Neon storage limits." });
   }
 });
 
@@ -136,6 +193,14 @@ app.delete("/api/links/:id", requireAdmin, async (req, res) => {
     console.error(err);
     res.status(500).json({ error: "Could not delete this link." });
   }
+});
+
+app.use((err, _req, res, _next) => {
+  if (err instanceof multer.MulterError) {
+    return res.status(400).json({ error: err.code === "LIMIT_FILE_SIZE" ? "Image must be 3 MB or smaller." : err.message });
+  }
+  if (err) return res.status(400).json({ error: err.message || "Upload failed." });
+  res.sendStatus(500);
 });
 
 app.get("*", (_req, res) => {

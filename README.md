@@ -1,32 +1,25 @@
-# Over Tunisia — Downloads Link Directory
+# OVER TUNISIA V4
 
-A public website where visitors can browse links. The administrator signs in at `/admin` and adds a title, URL, description and category. The app stores link records in Neon PostgreSQL; files remain on their original hosting services.
-
-## Neon
-Create a PostgreSQL project at https://neon.com and copy its connection string.
+## Features
+- Public searchable links: search runs against Neon Postgres and matches title, description, and category.
+- Category filters: Apps, Files, Images, Other.
+- Admin panel at `/admin`.
+- Admin can upload a square app icon from a phone or computer (JPG, PNG, WebP; max 3 MB).
+- Uploaded images are stored as binary data in the existing Neon Postgres database. No Cloudinary, Firebase Storage, or paid image-host account is required.
+- The existing looping background video remains in `public/background.mp4`.
 
 ## Render environment variables
-Set these in Render → your Web Service → Environment:
-- `DATABASE_URL`: Neon connection string
-- `SESSION_SECRET`: long random secret (32+ characters)
-- `ADMIN_PASSWORD`: your private admin password
-- `NODE_ENV`: `production`
+Keep the existing values:
+- `DATABASE_URL`: Neon Postgres connection string.
+- `SESSION_SECRET`: long random secret.
+- `ADMIN_PASSWORD`: private admin password.
+- `NODE_ENV`: `production`.
+- `PORT`: Render supplies this automatically; it is okay if not set manually.
 
-Never put secrets in GitHub or share them in screenshots.
+No new environment variables or external image-storage accounts are needed.
 
-## Deploy settings
-- Runtime: Node
-- Build command: `npm install`
-- Start command: `npm start`
-- Root directory: leave blank
+## Important free-tier note
+This avoids adding another image-hosting service, but it is not unlimited. Images occupy your Neon database storage and image views use data transfer. Neon Free has published storage and transfer quotas, and Render also has free-service limits. Resize/compress icons and keep backups. There is no honest way to promise unlimited free storage forever.
 
-The database tables are created automatically on first successful startup.
-
-## Admin
-Open `https://YOUR-SITE.onrender.com/admin` and sign in with `ADMIN_PASSWORD`.
-The public homepage is `/`.
-
-## Important
-Only publish links you have permission to share. Links open on their original destination; the app does not host or proxy the files. The destination site controls whether a click opens a page or starts a download.
-
-The uploaded MP4 is used as a muted, looping background video with the still image as its poster. The Express app trusts Render's HTTPS proxy so secure admin session cookies can work correctly.
+## Deploy
+Replace the project files in your connected GitHub repository with this ZIP's contents, commit, and let Render deploy. Do not upload `.env` or real passwords to GitHub.
