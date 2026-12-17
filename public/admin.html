@@ -26,6 +26,10 @@
         <label>Link title<input id="title" maxlength="90" required placeholder="e.g. My Android App"></label>
         <label>Destination URL<input id="url" type="url" required placeholder="https://example.com/download"></label>
         <label>Description (optional)<input id="description" maxlength="240" placeholder="What will visitors find?"></label>
+        <label>App icon (optional · JPG, PNG, WebP · max 3 MB)
+          <input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp">
+        </label>
+        <div class="icon-preview" id="iconPreview"><span>App icon preview</span></div>
         <label>Category<select id="category"><option>Apps</option><option>Files</option><option>Images</option><option>Other</option></select></label>
         <button class="primary full" type="submit">Publish link</button>
       </form><p id="adminMessage" class="message"></p>
