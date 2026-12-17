@@ -18,9 +18,7 @@ for (const key of required) {
 const app = express();
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: process.env.DATABASE_URL.includes("localhost")
-    ? false
-    : { rejectUnauthorized: false }
+  ssl: process.env.DATABASE_URL.includes("localhost") ? false : { rejectUnauthorized: false }
 });
 
 app.use(helmet({ contentSecurityPolicy: false }));
@@ -38,6 +36,7 @@ app.use(session({
     maxAge: 1000 * 60 * 60 * 8
   }
 }));
+
 app.use(express.static(path.join(__dirname, "public")));
 
 async function initDb() {
@@ -67,6 +66,10 @@ function validHttpUrl(value) {
   }
 }
 
+app.get("/admin", (_req, res) => {
+  res.sendFile(path.join(__dirname, "public", "admin.html"));
+});
+
 app.get("/api/links", async (_req, res) => {
   try {
     const result = await pool.query(
@@ -75,17 +78,20 @@ app.get("/api/links", async (_req, res) => {
     res.json(result.rows);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Could not load links." });
+    res.status(500).json({ error: "Could not load links. Check the database connection in Render." });
   }
 });
 
 app.post("/api/admin/login", (req, res) => {
   const password = String(req.body.password || "");
   if (password !== process.env.ADMIN_PASSWORD) {
-    return res.status(401).json({ error: "Incorrect password." });
+    return res.status(401).json({ error: "Incorrect admin password." });
   }
   req.session.isAdmin = true;
-  res.json({ ok: true });
+  req.session.save(err => {
+    if (err) return res.status(500).json({ error: "Could not create admin session. Try again." });
+    res.json({ ok: true });
+  });
 });
 
 app.post("/api/admin/logout", (req, res) => {
@@ -101,11 +107,9 @@ app.post("/api/links", requireAdmin, async (req, res) => {
   const url = String(req.body.url || "").trim();
   const description = String(req.body.description || "").trim().slice(0, 240);
   const category = String(req.body.category || "Other").trim().slice(0, 40) || "Other";
-
   if (!title || !url || !validHttpUrl(url)) {
     return res.status(400).json({ error: "Enter a title and a valid http(s) link." });
   }
-
   try {
     const result = await pool.query(
       "INSERT INTO links (title, url, description, category) VALUES ($1, $2, $3, $4) RETURNING *",
@@ -135,7 +139,7 @@ app.get("*", (_req, res) => {
 
 const port = process.env.PORT || 3000;
 initDb()
-  .then(() => app.listen(port, () => console.log(`Seronel Downloads running on ${port}`)))
+  .then(() => app.listen(port, () => console.log(`Over Tunisia running on ${port}`)))
   .catch(err => {
     console.error("Database initialization failed:", err);
     process.exit(1);

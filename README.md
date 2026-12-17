@@ -1,54 +1,30 @@
-# Seronel Downloads
+# Over Tunisia — Downloads Link Directory
 
-A responsive, link-only downloads directory. You add a title and URL; visitors see a card and click **Open**. Files stay on their original hosting service.
+A public website where visitors can browse links. The administrator signs in at `/admin` and adds a title, URL, description and category. The app stores link records in Neon PostgreSQL; files remain on their original hosting services.
 
-## 1. Create the Neon database
+## Neon
+Create a PostgreSQL project at https://neon.com and copy its connection string.
 
-1. Create a project at https://neon.com/
-2. Copy the PostgreSQL connection string.
-3. Keep it private. Do not put it in frontend code or commit it to GitHub.
-
-The app creates its `links` table and session table on first startup.
-
-## 2. Configure environment variables
-
-Copy `.env.example` to `.env` for local development, then set:
+## Render environment variables
+Set these in Render → your Web Service → Environment:
 - `DATABASE_URL`: Neon connection string
 - `SESSION_SECRET`: long random secret (32+ characters)
-- `ADMIN_PASSWORD`: a strong private password
+- `ADMIN_PASSWORD`: your private admin password
+- `NODE_ENV`: `production`
 
-Never upload `.env` to GitHub. It is excluded by `.gitignore`.
+Never put secrets in GitHub or share them in screenshots.
 
-## 3. Run locally
+## Deploy settings
+- Runtime: Node
+- Build command: `npm install`
+- Start command: `npm start`
+- Root directory: leave blank
 
-Requires Node.js 20 or newer.
+The database tables are created automatically on first successful startup.
 
-```bash
-npm install
-npm start
-```
+## Admin
+Open `https://YOUR-SITE.onrender.com/admin` and sign in with `ADMIN_PASSWORD`.
+The public homepage is `/`.
 
-Open http://localhost:3000
-
-Tap **Admin** to sign in and add links. Use full `https://` URLs.
-
-## 4. Deploy
-
-1. Push this project to a private or public GitHub repository.
-2. In Render, create **New → Web Service** and connect the repository.
-3. Build command: `npm install`
-4. Start command: `npm start`
-5. Add environment variables in Render:
-   - `DATABASE_URL`
-   - `SESSION_SECRET`
-   - `ADMIN_PASSWORD`
-   - `NODE_ENV` = `production`
-6. Deploy. Render provides your public website URL.
-
-## Important notes
-
-- This app stores URLs and descriptions only; it does not host, scan, or proxy files.
-- A link may open a web page rather than immediately download. The destination service controls download behavior.
-- Only publish files and links you have permission to share. Check unknown downloads before opening them.
-- Use HTTPS links from trusted sources. Do not publish deceptive links or files that violate others' rights.
-- Admin access is protected by a password and server-side session. Choose a strong password and keep environment variables private.
+## Important
+Only publish links you have permission to share. Links open on their original destination; the app does not host or proxy the files. The destination site controls whether a click opens a page or starts a download.
