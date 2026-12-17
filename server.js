@@ -16,6 +16,8 @@ for (const key of required) {
 }
 
 const app = express();
+// Render terminates HTTPS at its proxy; trust it so secure session cookies work.
+app.set("trust proxy", 1);
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_URL.includes("localhost") ? false : { rejectUnauthorized: false }
@@ -87,10 +89,13 @@ app.post("/api/admin/login", (req, res) => {
   if (password !== process.env.ADMIN_PASSWORD) {
     return res.status(401).json({ error: "Incorrect admin password." });
   }
-  req.session.isAdmin = true;
-  req.session.save(err => {
+  req.session.regenerate(err => {
     if (err) return res.status(500).json({ error: "Could not create admin session. Try again." });
-    res.json({ ok: true });
+    req.session.isAdmin = true;
+    req.session.save(saveErr => {
+      if (saveErr) return res.status(500).json({ error: "Could not save admin session. Try again." });
+      res.json({ ok: true });
+    });
   });
 });
 

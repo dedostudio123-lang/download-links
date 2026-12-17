@@ -28,3 +28,5 @@ The public homepage is `/`.
 
 ## Important
 Only publish links you have permission to share. Links open on their original destination; the app does not host or proxy the files. The destination site controls whether a click opens a page or starts a download.
+
+The uploaded MP4 is used as a muted, looping background video with the still image as its poster. The Express app trusts Render's HTTPS proxy so secure admin session cookies can work correctly.
